@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Interactive Web Pages with JavaScript</title>
+    <link rel="stylesheet" href="style.css" />
+    <!-- Use defer so JS runs after HTML is parsed -->
+    <script src="script.js" defer></script>
+  </head>
+  <body>
+    <header class="container header">
+      <h1>Interactive Web Pages with JavaScript</h1>
+      <button id="themeToggle" class="btn" aria-pressed="false" title="Toggle dark mode">🌙 Dark mode</button>
+    </header>
+
+    <main class="container">
+      <!-- Part 1 & 2: Interactive Elements -->
+      <section aria-labelledby="featuresTitle" class="card">
+        <h2 id="featuresTitle">Interactive Elements</h2>
+
+        <!-- Counter / Button Game -->
+        <div class="feature">
+          <h3>Counter</h3>
+          <div id="counterBox" class="counter" tabindex="0" aria-label="Counter, use Arrow Up/Down to change, R to reset">
+            <div id="countValue" class="count">0</div>
+            <div class="row gap">
+              <button id="incBtn" class="btn">+1</button>
+              <button id="decBtn" class="btn">-1</button>
+              <button id="resetBtn" class="btn btn-outline">Reset</button>
+            </div>
+            <p class="hint">Tip: ArrowUp/ArrowDown change the count, press <kbd>R</kbd> to reset.</p>
+          </div>
+        </div>
+
+        <!-- Dropdown Menu -->
+        <div class="feature">
+          <h3>Dropdown Menu</h3>
+          <div class="dropdown">
+            <button id="dropdownBtn" class="btn" aria-haspopup="menu" aria-expanded="false" aria-controls="dropdownMenu">
+              Actions ▾
+            </button>
+            <ul id="dropdownMenu" class="menu" role="menu" hidden>
+              <li role="menuitem"><button class="menu-item">Save</button></li>
+              <li role="menuitem"><button class="menu-item">Share</button></li>
+              <li role="menuitem"><button class="menu-item">Delete</button></li>
+            </ul>
+          </div>
+          <p id="dropdownStatus" class="status" aria-live="polite"></p>
+        </div>
+
+        <!-- Tabbed Interface -->
+        <div class="feature">
+          <h3>Tabbed Interface</h3>
+          <div class="tabs" role="tablist" aria-label="Sample Tabs">
+            <button role="tab" class="tab active" aria-selected="true" aria-controls="panel-1" id="tab-1">Overview</button>
+            <button role="tab" class="tab" aria-selected="false" aria-controls="panel-2" id="tab-2">Details</button>
+            <button role="tab" class="tab" aria-selected="false" aria-controls="panel-3" id="tab-3">Extras</button>
+          </div>
+          <div id="panel-1" role="tabpanel" class="tabpanel" aria-labelledby="tab-1">
+            <p>This page demonstrates JavaScript events, DOM manipulation, and form validation.</p>
+          </div>
+          <div id="panel-2" role="tabpanel" class="tabpanel hidden" aria-labelledby="tab-2">
+            <ul>
+              <li>Dark/Light mode toggle</li>
+              <li>Counter with keyboard support</li>
+              <li>Dropdown with outside click & escape</li>
+              <li>FAQ collapsible sections</li>
+              <li>Custom form validation</li>
+            </ul>
+          </div>
+          <div id="panel-3" role="tabpanel" class="tabpanel hidden" aria-labelledby="tab-3">
+            <p>Everything is written with clear, commented, modular JavaScript.</p>
+          </div>
+        </div>
+
+        <!-- Collapsible FAQ -->
+        <div class="feature">
+          <h3>FAQ (Collapsible)</h3>
+          <div class="faq">
+            <div class="faq-item">
+              <button class="faq-question" aria-expanded="false" aria-controls="faq-a1" id="faq-q1">
+                What is an event listener?
+              </button>
+              <div id="faq-a1" class="faq-answer" role="region" aria-labelledby="faq-q1" hidden>
+                It’s a function that runs in response to specific events like clicks, key presses, or input changes.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question" aria-expanded="false" aria-controls="faq-a2" id="faq-q2">
+                What’s DOM manipulation?
+              </button>
+              <div id="faq-a2" class="faq-answer" role="region" aria-labelledby="faq-q2" hidden>
+                Changing content, classes, attributes, or structure of the web page with JavaScript.
+              </div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question" aria-expanded="false" aria-controls="faq-a3" id="faq-q3">
+                Why custom form validation?
+              </button>
+              <div id="faq-a3" class="faq-answer" role="region" aria-labelledby="faq-q3" hidden>
+                It provides precise control, consistent UX, and helpful real-time feedback.
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Part 3: Form Validation -->
+      <section aria-labelledby="formTitle" class="card">
+        <h2 id="formTitle">Sign Up (Custom Validation)</h2>
+        <form id="signupForm" novalidate>
+          <div class="grid">
+            <label for="nameInput">Full Name</label>
+            <input id="nameInput" name="name" type="text" placeholder="Jane Doe" autocomplete="name" />
+            <p id="nameError" class="error" aria-live="polite"></p>
+
+            <label for="emailInput">Email</label>
+            <input id="emailInput" name="email" type="email" placeholder="jane@example.com" autocomplete="email" />
+            <p id="emailError" class="error" aria-live="polite"></p>
+
+            <label for="passwordInput">Password</label>
+            <input id="passwordInput" name="password" type="password" placeholder="Minimum 8 chars: letters + number + symbol" />
+            <p id="passwordError" class="error" aria-live="polite"></p>
+
+            <label for="confirmInput">Confirm Password</label>
+            <input id="confirmInput" name="confirm" type="password" placeholder="Re-enter password" />
+            <p id="confirmError" class="error" aria-live="polite"></p>
+          </div>
+
+          <div class="row between center">
+            <label class="checkbox">
+              <input id="termsInput" type="checkbox" />
+              <span>I agree to the terms and conditions</span>
+            </label>
+            <button type="submit" class="btn">Create Account</button>
+          </div>
+
+          <p id="termsError" class="error" aria-live="polite"></p>
+          <div id="formMessage" class="form-message" aria-live="polite"></div>
+        </form>
+      </section>
+    </main>
+
+    <footer class="container footer">
+      <small>Built with vanilla JavaScript ✨</small>
+    </footer>
+  </body>
+</html>

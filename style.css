@@ -1,0 +1,269 @@
+/* ============================
+   Helpers & Setup
+============================ */
+const $ = (sel, ctx = document) => ctx.querySelector(sel);
+const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
+
+/**
+ * Save/get theme from localStorage with fallback to prefers-color-scheme.
+ */
+function getInitialTheme() {
+  const stored = localStorage.getItem("theme");
+  if (stored === "light" || stored === "dark") return stored;
+  const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+  return prefersDark ? "dark" : "light";
+}
+
+function setTheme(theme) {
+  document.documentElement.setAttribute("data-theme", theme);
+  localStorage.setItem("theme", theme);
+  const pressed = theme === "dark";
+  const toggle = $("#themeToggle");
+  toggle.setAttribute("aria-pressed", String(pressed));
+  toggle.textContent = pressed ? "☀️ Light mode" : "🌙 Dark mode";
+}
+
+/* ============================
+   Part 1: Event Handling Basics
+   (Dark/Light Mode Toggle)
+============================ */
+(function initThemeToggle() {
+  setTheme(getInitialTheme());
+  $("#themeToggle").addEventListener("click", () => {
+    const current = document.documentElement.getAttribute("data-theme");
+    setTheme(current === "dark" ? "light" : "dark");
+  });
+})();
+
+/* ============================
+   Part 2: Interactive Elements
+============================ */
+
+/* ---- Counter / Button Game (clicks + keyboard) ---- */
+(function initCounter() {
+  let count = 0;
+  const valueEl = $("#countValue");
+  const incBtn = $("#incBtn");
+  const decBtn = $("#decBtn");
+  const resetBtn = $("#resetBtn");
+  const box = $("#counterBox");
+
+  const render = () => { valueEl.textContent = String(count); };
+
+  incBtn.addEventListener("click", () => { count += 1; render(); });
+  decBtn.addEventListener("click", () => { count -= 1; render(); });
+  resetBtn.addEventListener("click", () => { count = 0; render(); });
+
+  box.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowUp") { count += 1; render(); e.preventDefault(); }
+    else if (e.key === "ArrowDown") { count -= 1; render(); e.preventDefault(); }
+    else if (e.key.toLowerCase() === "r") { count = 0; render(); }
+  });
+
+  render();
+})();
+
+/* ---- Dropdown Menu (toggle, outside click, escape) ---- */
+(function initDropdown() {
+  const btn = $("#dropdownBtn");
+  const menu = $("#dropdownMenu");
+  const status = $("#dropdownStatus");
+
+  function openMenu() {
+    menu.hidden = false;
+    btn.setAttribute("aria-expanded", "true");
+    // focus first item for accessibility
+    const firstItem = menu.querySelector(".menu-item");
+    firstItem && firstItem.focus();
+    document.addEventListener("click", onDocumentClick);
+    document.addEventListener("keydown", onEscape);
+  }
+
+  function closeMenu() {
+    menu.hidden = true;
+    btn.setAttribute("aria-expanded", "false");
+    document.removeEventListener("click", onDocumentClick);
+    document.removeEventListener("keydown", onEscape);
+  }
+
+  function onDocumentClick(e) {
+    if (!menu.contains(e.target) && e.target !== btn) {
+      closeMenu();
+    }
+  }
+
+  function onEscape(e) {
+    if (e.key === "Escape") {
+      closeMenu();
+      btn.focus();
+    }
+  }
+
+  btn.addEventListener("click", () => {
+    if (menu.hidden) openMenu();
+    else closeMenu();
+  });
+
+  menu.addEventListener("click", (e) => {
+    const item = e.target.closest(".menu-item");
+    if (!item) return;
+    status.textContent = `You clicked: ${item.textContent}`;
+    closeMenu();
+  });
+})();
+
+/* ---- Tabs (role=tab, role=tabpanel) ---- */
+(function initTabs() {
+  const tabs = $$(".tab");
+  const panels = $$(".tabpanel");
+
+  function activateTab(nextId) {
+    tabs.forEach((t) => {
+      const selected = t.id === nextId;
+      t.classList.toggle("active", selected);
+      t.setAttribute("aria-selected", String(selected));
+    });
+    panels.forEach((p) => {
+      const linked = p.getAttribute("aria-labelledby");
+      p.classList.toggle("hidden", "tab-" + linked?.split("-")[1] !== nextId);
+    });
+  }
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => activateTab(tab.id));
+    tab.addEventListener("keydown", (e) => {
+      // Arrow navigation (optional UX)
+      const idx = tabs.indexOf(tab);
+      if (e.key === "ArrowRight") {
+        const next = tabs[(idx + 1) % tabs.length];
+        next.focus();
+        activateTab(next.id);
+      } else if (e.key === "ArrowLeft") {
+        const prev = tabs[(idx - 1 + tabs.length) % tabs.length];
+        prev.focus();
+        activateTab(prev.id);
+      }
+    });
+  });
+})();
+
+/* ---- FAQ (Collapsible with aria-expanded + hidden) ---- */
+(function initFAQ() {
+  $$(".faq-question").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const answer = document.getElementById(btn.getAttribute("aria-controls"));
+      const expanded = btn.getAttribute("aria-expanded") === "true";
+      btn.setAttribute("aria-expanded", String(!expanded));
+      answer.hidden = expanded;
+    });
+  });
+})();
+
+/* ============================
+   Part 3: Custom Form Validation
+============================ */
+(function initFormValidation() {
+  const form = $("#signupForm");
+  const nameInput = $("#nameInput");
+  const emailInput = $("#emailInput");
+  const passwordInput = $("#passwordInput");
+  const confirmInput = $("#confirmInput");
+  const termsInput = $("#termsInput");
+
+  const nameError = $("#nameError");
+  const emailError = $("#emailError");
+  const passwordError = $("#passwordError");
+  const confirmError = $("#confirmError");
+  const termsError = $("#termsError");
+  const formMessage = $("#formMessage");
+
+  // Regex rules
+  const nameRule = /^[A-Za-z ]{2,}$/; // letters & spaces, min 2 chars
+  const emailRule = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  const passwordRule = /^(?=.*[A-Za-z])(?=.*\d)(?=.*[@$!%*?&#^()_+\-=\[\]{};':"\\|,.<>\/?]).{8,}$/;
+
+  function setError(el, errorEl, message) {
+    el.setAttribute("aria-invalid", message ? "true" : "false");
+    errorEl.textContent = message || "";
+  }
+
+  function validateName() {
+    const v = nameInput.value.trim();
+    if (!v) return setError(nameInput, nameError, "Name is required."), false;
+    if (!nameRule.test(v)) return setError(nameInput, nameError, "Use letters/spaces only (min 2 characters)."), false;
+    setError(nameInput, nameError, "");
+    return true;
+  }
+
+  function validateEmail() {
+    const v = emailInput.value.trim();
+    if (!v) return setError(emailInput, emailError, "Email is required."), false;
+    if (!emailRule.test(v)) return setError(emailInput, emailError, "Please enter a valid email address."), false;
+    setError(emailInput, emailError, "");
+    return true;
+  }
+
+  function validatePassword() {
+    const v = passwordInput.value;
+    if (!v) return setError(passwordInput, passwordError, "Password is required."), false;
+    if (!passwordRule.test(v)) {
+      return setError(
+        passwordInput,
+        passwordError,
+        "Min 8 chars, include letters, a number, and a symbol."
+      ), false;
+    }
+    setError(passwordInput, passwordError, "");
+    return true;
+  }
+
+  function validateConfirm() {
+    const v = confirmInput.value;
+    if (!v) return setError(confirmInput, confirmError, "Please confirm your password."), false;
+    if (v !== passwordInput.value) return setError(confirmInput, confirmError, "Passwords do not match."), false;
+    setError(confirmInput, confirmError, "");
+    return true;
+  }
+
+  function validateTerms() {
+    if (!termsInput.checked) { termsError.textContent = "You must agree to continue."; return false; }
+    termsError.textContent = "";
+    return true;
+  }
+
+  // Live validation
+  nameInput.addEventListener("input", validateName);
+  emailInput.addEventListener("input", validateEmail);
+  passwordInput.addEventListener("input", () => { validatePassword(); validateConfirm(); });
+  confirmInput.addEventListener("input", validateConfirm);
+  termsInput.addEventListener("change", validateTerms);
+
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    formMessage.className = "form-message";
+    formMessage.textContent = "";
+
+    const ok =
+      validateName() &
+      validateEmail() &
+      validatePassword() &
+      validateConfirm() &
+      validateTerms();
+
+    if (ok) {
+      // Success feedback (simulate submission)
+      formMessage.textContent = "Success! Your account has been created 🎉";
+      formMessage.classList.add("success");
+      form.reset();
+      // clear aria-invalid + messages
+      [nameError, emailError, passwordError, confirmError, termsError].forEach(el => el.textContent = "");
+      [nameInput, emailInput, passwordInput, confirmInput].forEach(el => el.setAttribute("aria-invalid", "false"));
+    } else {
+      formMessage.textContent = "Please fix the errors above and try again.";
+      formMessage.classList.add("fail");
+      // Scroll to first error field
+      const firstInvalid = $("[aria-invalid='true']") || (!termsInput.checked ? termsInput : null);
+      if (firstInvalid) firstInvalid.focus();
+    }
+  });
+})();
